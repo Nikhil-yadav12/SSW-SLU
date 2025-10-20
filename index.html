@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scroll Story — Apple‑style Demo</title>
+  <meta name="description" content="A lightweight Apple‑style scroll animation demo with sticky scenes, parallax, and reveal animations. Single-file, GitHub Pages ready." />
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --bg-2: #0f1016;
+      --text: #e9edf3;
+      --muted: #a8b0c0;
+      --accent: #7aa2ff;
+      --accent-2: #9a7bff;
+      --card: #141622;
+      --maxw: 1100px;
+    }
+
+    /* Reset */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 70% -10%, rgba(122,162,255,.15), transparent 60%),
+                  radial-gradient(900px 600px at 10% 30%, rgba(154,123,255,.14), transparent 60%),
+                  var(--bg);
+      line-height: 1.55;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    a { color: var(--text); text-decoration: none; }
+    .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 1.2rem; }
+
+    /* Navbar */
+    .nav {
+      position: fixed; inset: 0 0 auto 0; height: 64px;
+      display: flex; align-items: center; z-index: 50;
+      background: linear-gradient(180deg, rgba(11,11,16,0.8), rgba(11,11,16,0));
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav .brand { font-weight: 700; letter-spacing: .3px; }
+    .nav .links { margin-left: auto; display: flex; gap: 1rem; }
+    .pill {
+      display:inline-flex; align-items:center; gap:.5rem; padding:.5rem .9rem; border-radius:999px;
+      background: rgba(122,162,255,.12); color: var(--text); font-weight:600; font-size:.9rem; border:1px solid rgba(255,255,255,.08);
+    }
+
+    /* Hero */
+    .hero { min-height: 100svh; display: grid; place-items: center; }
+    .hero-inner { text-align:center; padding-top: 64px; }
+    .eyebrow { color: var(--muted); text-transform: uppercase; letter-spacing: .16em; font-size: .8rem; }
+    .title {
+      font-size: clamp(2.2rem, 6vw + .5rem, 5rem);
+      line-height: 1.05; margin:.6rem 0 1rem; font-weight: 800;
+      background: linear-gradient(90deg, #ffffff 0%, #dbe4ff 40%, #b3c2ff 60%, #ffffff 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .subtitle { color: var(--muted); font-size: clamp(1rem, 1.5vw + .5rem, 1.25rem); max-width: 800px; margin: 0 auto 1.5rem; }
+    .cta { margin-top: 1rem; display:flex; justify-content:center; gap:.8rem; flex-wrap: wrap; }
+    .btn {
+      padding:.9rem 1.1rem; border-radius: 12px; border:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      color: var(--text); font-weight:700; letter-spacing:.2px; transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    .btn.primary { background: linear-gradient(180deg, rgba(122,162,255,.7), rgba(154,123,255,.7)); border-color: rgba(255,255,255,.18); }
+
+    /* Sticky Scene (Apple-style) */
+    .scene-wrap { position: relative; }
+    .scene {
+      position: relative; height: 300vh; /* tall to scroll through */
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+      border-top: 1px solid rgba(255,255,255,.06);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .scene .sticky {
+      position: sticky; top: 64px; height: calc(100svh - 64px);
+      display:grid; grid-template-columns: 1.2fr .8fr; gap: 2rem; align-items:center;
+      padding: 2rem 0; max-width: var(--maxw); margin: 0 auto; width: 100%;
+    }
+    @media (max-width: 900px) { .scene .sticky { grid-template-columns: 1fr; text-align:center; } }
+
+    .device {
+      width: min(580px, 90%); aspect-ratio: 16/10; margin-inline: auto;
+      border-radius: 24px; background: linear-gradient(145deg, #1a1d2b, #101322);
+      border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.45);
+      position: relative; overflow: hidden; transform: translateZ(0);
+    }
+    .gloss { position:absolute; inset:0; background: radial-gradient(100% 80% at 60% -10%, rgba(255,255,255,.15), transparent 60%); mix-blend-mode: screen; pointer-events:none; }
+    .screen {
+      position:absolute; inset:8px; border-radius: 16px; overflow:hidden; border:1px solid rgba(255,255,255,.08);
+      background: conic-gradient(from 210deg at 50% 50%, rgba(122,162,255,.25), rgba(154,123,255,.25), rgba(122,162,255,.25));
+    }
+    .screen svg { width: 100%; height: 100%; display: block; }
+
+    .steps { display:flex; flex-direction:column; gap:1rem; }
+    .step { padding:1rem 1.1rem; border-radius:14px; background: rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); color: var(--muted); }
+    .step strong { color: var(--text); }
+    .step.active { background: linear-gradient(180deg, rgba(122,162,255,.18), rgba(154,123,255,.18)); color: #fff; border-color: rgba(255,255,255,.2); }
+
+    /* Parallax band */
+    .band { position: relative; height: 80vh; display:grid; place-items:center; overflow:hidden; border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); }
+    .band h2 { font-size: clamp(1.8rem, 4.8vw, 3.2rem); text-align:center; max-width: 900px; padding: 0 1rem; }
+    .float { position:absolute; inset:auto; border-radius: 20px; padding: .8rem 1rem; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); backdrop-filter: blur(6px); }
+
+    /* Cards (reveal-on-view) */
+    .cards { padding: 8rem 0; }
+    .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); padding: 1.4rem; border-radius: 16px; border:1px solid rgba(255,255,255,.08); transform: translateY(30px); opacity: 0; transition: transform .7s cubic-bezier(.2,.7,0,1), opacity .7s ease; }
+    .card.in-view { transform: translateY(0); opacity: 1; }
+
+    /* Footer */
+    .footer { border-top: 1px solid rgba(255,255,255,.08); padding: 3rem 0 5rem; color: var(--muted); text-align:center; }
+
+    /* Utility */
+    .spacer { height: 10vh; }
+  </style>
+</head>
+<body>
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="container" style="display:flex; align-items:center; gap:1rem;">
+      <div class="brand">Scroll Story</div>
+      <div class="links">
+        <a href="#learn" class="pill">Learn More</a>
+        <a href="#try" class="pill">Try Demo</a>
+        <a href="#get" class="pill">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-inner container">
+      <div class="eyebrow">Designed for High‑Schoolers</div>
+      <h1 class="title">Make scrolling feel <em>magical</em>.</h1>
+      <p class="subtitle">An Apple‑style scrolling demo you can fork for your own project. Lightweight. No libraries. GitHub Pages‑ready.</p>
+      <div class="cta">
+        <a class="btn primary" href="#scene">See it in action</a>
+        <a class="btn" href="#get">Use this template</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Scene -->
+  <section id="scene" class="scene-wrap">
+    <div class="scene">
+      <div class="sticky">
+        <div class="device" id="device">
+          <div class="gloss"></div>
+          <div class="screen">
+            <!-- Abstract svg background that we animate via JS -->
+            <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="g1" cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stop-color="#7aa2ff" stop-opacity=".9" />
+                  <stop offset="50%" stop-color="#9a7bff" stop-opacity=".6" />
+                  <stop offset="100%" stop-color="#0b0b10" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="800" height="500" fill="#0f1322" />
+              <circle id="dotA" cx="400" cy="250" r="220" fill="url(#g1)"></circle>
+              <circle id="dotB" cx="500" cy="140" r="120" fill="rgba(255,255,255,.04)"></circle>
+              <circle id="dotC" cx="240" cy="360" r="90" fill="rgba(255,255,255,.06)"></circle>
+            </svg>
+          </div>
+        </div>
+
+        <div class="steps">
+          <div class="step" data-step="0"><strong>Fluid motion.</strong> As you scroll, the device subtly rotates and scales.</div>
+          <div class="step" data-step="1"><strong>Dynamic color.</strong> The background orbs drift to create depth.</div>
+          <div class="step" data-step="2"><strong>Focus shift.</strong> Copy highlights as you reach each milestone.</div>
+          <div class="step" data-step="3"><strong>End on action.</strong> Invite users to click when they’re engaged.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Parallax Band -->
+  <section aria-labelledby="learn" class="band" id="learn">
+    <h2>Built with sticky positioning, IntersectionObserver, and a tiny bit of JS math.</h2>
+    <div class="float" data-speed="-0.1" style="top:10%; left:10%;">No libs</div>
+    <div class="float" data-speed="0.15" style="bottom:12%; left:20%;">Smooth</div>
+    <div class="float" data-speed="-0.2" style="top:18%; right:18%;">Parallax</div>
+    <div class="float" data-speed="0.22" style="bottom:16%; right:10%;">✨</div>
+  </section>
+
+  <!-- Cards -->
+  <section class="cards container" id="try">
+    <div class="spacer"></div>
+    <h2 style="margin:0 0 1rem; font-size: clamp(1.6rem, 4.5vw, 2.6rem);">Why this pattern works for teens</h2>
+    <p style="color:var(--muted); max-width:800px;">Short bursts of content, visual momentum, and clear actions. Swap these cards with your own program details, student stories, or interactive bits (quizzes, polls, badges).</p>
+    <div class="grid" style="margin-top:1.2rem;">
+      <article class="card"><h3>Micro‑content</h3><p>Keep sections snackable. Use bold headers and one idea per card.</p></article>
+      <article class="card"><h3>Motion cues</h3><p>Use reveal animations to hint that there’s more below the fold.</p></article>
+      <article class="card"><h3>Clear CTA</h3><p>After the scroll story, give one strong next step — not five.</p></article>
+    </div>
+    <div class="spacer"></div>
+  </section>
+
+  <!-- CTA -->
+  <section id="get" class="container" style="padding: 3rem 0 6rem; text-align:center;">
+    <div style="display:inline-flex; flex-direction:column; gap:1rem; align-items:center; background: var(--card); border:1px solid rgba(255,255,255,.08); padding: 2rem; border-radius: 20px; max-width: 780px;">
+      <h2 style="margin:0; font-size: clamp(1.8rem, 4.2vw, 2.6rem);">Use this template</h2>
+      <p style="color:var(--muted); max-width: 640px;">Drop in your own images, swap colors, and push to GitHub Pages. It’s one self‑contained HTML file.</p>
+      <div class="cta">
+        <a class="btn primary" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top</a>
+        <a class="btn" href="https://docs.github.com/en/pages/quickstart" target="_blank" rel="noopener">GitHub Pages quickstart ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">Made with ♥ — no frameworks. Customize freely.</div>
+  </footer>
+
+  <script>
+    // --- Sticky Scene scroll math ---
+    (function() {
+      const scene = document.querySelector('.scene');
+      const device = document.getElementById('device');
+      const steps = [...document.querySelectorAll('.step')];
+      const dotA = document.getElementById('dotA');
+      const dotB = document.getElementById('dotB');
+      const dotC = document.getElementById('dotC');
+
+      function clamp(n, min, max){ return Math.max(min, Math.min(n, max)); }
+
+      function onScroll() {
+        const rect = scene.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const total = scene.offsetHeight - vh; // total scrollable inside scene
+        const progress = clamp((vh - rect.top) / (total + vh), 0, 1); // 0 → 1
+
+        // Device transform (rotate slightly, scale up, elevate subtly)
+        const rot = (progress - 0.5) * 16; // -8deg to 8deg
+        const scale = 1 + progress * 0.15; // 1 to 1.15
+        device.style.transform = `perspective(1200px) translateZ(0) rotateX(${rot * 0.25}deg) rotateY(${rot}deg) scale(${scale})`;
+
+        // SVG orbs drift for depth
+        const ax = 400 + Math.sin(progress * Math.PI) * 120;
+        const ay = 250 + Math.cos(progress * Math.PI * 1.4) * 60;
+        dotA.setAttribute('cx', ax);
+        dotA.setAttribute('cy', ay);
+        dotB.setAttribute('cx', 500 - progress * 160);
+        dotB.setAttribute('cy', 140 + progress * 120);
+        dotC.setAttribute('cx', 240 + progress * 220);
+        dotC.setAttribute('cy', 360 - progress * 140);
+
+        // Step highlighting
+        const idx = Math.min(steps.length - 1, Math.floor(progress * steps.length));
+        steps.forEach((el, i) => el.classList.toggle('active', i === idx));
+      }
+
+      onScroll();
+      document.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+    })();
+
+    // --- Parallax floats ---
+    (function(){
+      const floats = [...document.querySelectorAll('.float')];
+      function parallax(){
+        const y = window.scrollY;
+        const h = window.innerHeight;
+        floats.forEach(el => {
+          const speed = parseFloat(el.dataset.speed || 0.1);
+          const rect = el.parentElement.getBoundingClientRect();
+          const visible = rect.top < h && rect.bottom > 0;
+          if (!visible) return;
+          el.style.transform = `translate3d(0, ${y * speed}px, 0)`;
+        });
+      }
+      parallax();
+      document.addEventListener('scroll', parallax, { passive: true });
+      window.addEventListener('resize', parallax);
+    })();
+
+    // --- Reveal cards when in view ---
+    (function(){
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) e.target.classList.add('in-view');
+        })
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.card').forEach(card => observer.observe(card));
+    })();
+  </script>
+</body>
+</html>
